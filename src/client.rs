@@ -291,8 +291,8 @@ impl Client {
         } else {
             if other_server == PUBLIC_SERVER {
                 (
-                    check_port(RENDEZVOUS_SERVERS[0], RENDEZVOUS_PORT),
-                    RENDEZVOUS_SERVERS[1..]
+                    check_port(crate::common::CUSTOM_RENDEZVOUS_SERVERS[0], RENDEZVOUS_PORT),
+                    crate::common::CUSTOM_RENDEZVOUS_SERVERS[1..]
                         .iter()
                         .map(|x| x.to_string())
                         .collect(),
@@ -759,7 +759,7 @@ impl Client {
         conn: &mut Stream,
     ) -> ResultType<Option<Vec<u8>>> {
         let rs_pk = get_rs_pk(if key.is_empty() {
-            config::RS_PUB_KEY
+            crate::common::CUSTOM_RS_PUB_KEY
         } else {
             key
         });
@@ -1790,7 +1790,7 @@ impl LoginConfigHandler {
             let server = server_key.next().unwrap_or_default();
             let args = server_key.next().unwrap_or_default();
             let key = if server == PUBLIC_SERVER {
-                config::RS_PUB_KEY.to_owned()
+                crate::common::CUSTOM_RS_PUB_KEY.to_owned()
             } else {
                 let mut args_map: HashMap<String, &str> = HashMap::new();
                 for arg in args.split('&') {

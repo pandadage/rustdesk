@@ -329,7 +329,7 @@ impl RendezvousMediator {
                     cu.rendezvous_servers.join(","),
                 );
                 Config::set_serial(cu.serial);
-                if v0 != Config::get_rendezvous_servers() {
+                if v0 != crate::common::get_custom_rendezvous_servers() {
                     Self::restart();
                 }
             }

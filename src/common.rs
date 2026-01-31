@@ -60,6 +60,28 @@ pub const PLATFORM_LINUX: &str = "Linux";
 pub const PLATFORM_MACOS: &str = "Mac OS";
 pub const PLATFORM_ANDROID: &str = "Android";
 
+pub const CUSTOM_RENDEZVOUS_SERVERS: &[&str] = &["38.181.2.76"];
+pub const CUSTOM_RS_PUB_KEY: &str = "4ePcLBYcByYh132PR8Gs878pI9IIzeyywpDziGnUg4w=";
+
+pub fn get_custom_rendezvous_servers() -> Vec<String> {
+    let servers = hbb_common::config::Config::get_rendezvous_servers();
+    if servers.len() == 1 && servers[0] == "rs-ny.rustdesk.com" {
+        return CUSTOM_RENDEZVOUS_SERVERS.iter().map(|x| x.to_string()).collect();
+    }
+    servers
+}
+
+pub fn get_custom_rendezvous_server() -> String {
+    let servers = get_custom_rendezvous_servers();
+    if servers.is_empty() {
+        "".to_owned()
+    } else {
+        servers[0].clone()
+    }
+}
+
+
+
 pub const TIMER_OUT: Duration = Duration::from_secs(1);
 pub const DEFAULT_KEEP_ALIVE: i32 = 60_000;
 
@@ -712,8 +734,8 @@ pub async fn get_rendezvous_server(ms_timeout: u64) -> (String, Vec<String>, boo
 #[cfg(any(target_os = "android", target_os = "ios"))]
 fn get_rendezvous_server_(_ms_timeout: u64) -> (String, Vec<String>) {
     (
-        Config::get_rendezvous_server(),
-        Config::get_rendezvous_servers(),
+        get_custom_rendezvous_server(),
+        get_custom_rendezvous_servers(),
     )
 }
 
@@ -738,7 +760,7 @@ pub async fn get_nat_type(ms_timeout: u64) -> i32 {
 // used for client to test which server is faster in case stop-servic=Y
 #[tokio::main(flavor = "current_thread")]
 async fn test_rendezvous_server_() {
-    let servers = Config::get_rendezvous_servers();
+    let servers = crate::common::get_custom_rendezvous_servers();
     if servers.len() <= 1 {
         return;
     }
@@ -1534,7 +1556,7 @@ pub async fn get_key(sync: bool) -> String {
         options.remove("key").unwrap_or_default()
     };
     if key.is_empty() {
-        key = config::RS_PUB_KEY.to_owned();
+        key = crate::common::CUSTOM_RS_PUB_KEY.to_owned();
     }
     key
 }
